@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Search – organic results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Google results – page 1</h1>
+
+    <!-- The form sends the input to /search?q=... -->
+    <form action="/search" method="get">
+        <input type="text" name="q" value="{{ query or '' }}" placeholder="Enter keywords..." required>
+        <button type="submit">Search</button>
+    </form>
+
+    {% if error %}
+        <p class="error">Error: {{ error }}</p>
+    {% endif %}
+
+    {% if results is defined %}
+        <h2>Results for "{{ query }}" ({{ results|length }})</h2>
+
+        <p>
+            Download:
+            <a href="/download?q={{ query|urlencode }}&format=json">JSON</a> |
+            <a href="/download?q={{ query|urlencode }}&format=csv">CSV</a>
+        </p>
+
+        {% if results %}
+        <table>
+            <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Snippet</th>
+            </tr>
+            {% for result in results %}
+            <tr>
+                <td>{{ result.position }}</td>
+                <td><a href="{{ result.link }}" target="_blank">{{ result.title }}</a><br>
+                    <small>{{ result.link }}</small></td>
+                <td>{{ result.snippet }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+            <p>No organic results found.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

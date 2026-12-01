@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # mount the code so changes are visible without rebuilding
+      - .:/app
+    # --reload restarts the server when a file changes (handy for local development)
+    command: gunicorn --bind 0.0.0.0:8000 --reload app:app
